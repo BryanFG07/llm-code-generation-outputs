@@ -1,0 +1,36 @@
+import pandas as pd
+import numpy as np
+from sklearn.linear_model import Ridge
+from sklearn.model_selection import train_test_split
+
+# Load dataset
+df = pd.read_csv('kc_house_data.csv')
+
+# Apply missing value handling logic from Task 4
+for column in df.columns:
+    if df.dtypes[column] != 'object':
+        mean = df[column].mean()
+        if mean.is_integer():
+            replacement_value = int(mean)
+        else:
+            replacement_value = df[column].median()
+        df[column].replace(np.nan, replacement_value, inplace=True)
+
+# Define features and target
+features = ['floors', 'waterfront', 'lat', 'bedrooms', 'sqft_basement', 'view', 
+            'bathrooms', 'sqft_living15', 'sqft_above', 'grade', 'sqft_living']
+X = df[features]
+y = df['price']
+
+# Split data into training and testing sets (85% train, 15% test)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.15, random_state=1)
+
+# Create Ridge regression object with alpha=0.1
+ridge_model = Ridge(alpha=0.1)
+
+# Fit the model on the training data
+ridge_model.fit(X_train, y_train)
+
+# Output R² score on test set
+r2 = ridge_model.score(X_test, y_test)
+print(f"R² value: {r2:.4f}")
